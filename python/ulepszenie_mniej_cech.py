@@ -8,7 +8,7 @@ Wynik: wyniki/mniej_cech.md
 import numpy as np
 
 import config as C
-import krok4_ocena as ocena
+import krok5_ocena as ocena
 import mlp
 
 K_DO_SPRAWDZENIA = [561, 256, 128, 64, 32, 16]

@@ -1,8 +1,8 @@
 # pobierane / generowane
 dane/
-hls/wygenerowane/
 hls/proj_mlp/
 wyniki/*.npz
+# hls/wygenerowane/ JEST w gicie – na labie nie trzeba trenować modelu
 
 # Vitis / Vivado
 *.log
@@ -10,6 +10,7 @@ wyniki/*.npz
 .Xil/
 hls/tb
 hls/tb.exe
+!raporty/**/*.log
 
 # Python
 __pycache__/

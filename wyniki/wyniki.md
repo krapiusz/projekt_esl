@@ -1,4 +1,4 @@
-# Wyniki (wygenerowane przez python/krok4_ocena.py)
+# Wyniki (wygenerowane przez python/krok5_ocena.py)
 
 ## Dokładność (zbiór testowy UCI HAR, 2947 okien)
 
@@ -19,12 +19,14 @@
 | **stanie** | 0 | 0 | 0 | 15 | 517 | 0 |
 | **leżenie** | 0 | 0 | 0 | 0 | 13 | 524 |
 
-## Sprzęt – P jednostek MAC, zegar 100 MHz, moc 0.1 W (szacunek)
+## Sprzęt – P jednostek MAC, zegar 100 MHz
 
-| P | takty/okno | opóźnienie [µs] | decyzje/s | energia/decyzję [µJ] | DSP (szac.) | BRAM18 (szac.) | HLS: takty / DSP / BRAM18 / LUT / FF |
-|---|---|---|---|---|---|---|---|
-| 1 | 36642 | 366.4 | 2729 | 36.64 | 1 | 19 | brak syntezy |
-| 2 | 18530 | 185.3 | 5397 | 18.53 | 2 | 20 | brak syntezy |
-| 4 | 9474 | 94.7 | 10555 | 9.47 | 4 | 24 | brak syntezy |
-| 8 | 4946 | 49.5 | 20218 | 4.95 | 8 | 32 | brak syntezy |
-| 16 | 2682 | 26.8 | 37286 | 2.68 | 16 | 48 | brak syntezy |
+W nawiasach źródło liczby: **HLS** / **Vivado** = raport z labu (`raporty/`), **szac.** = wzór z `krok5_ocena.py`.
+
+| P | takty/okno | takty (wzór) | opóźnienie [µs] | decyzje/s | DSP | BRAM18 | LUT | FF | moc [W] | energia/decyzję [µJ] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 36642 (szac.) | 36642 | 366.4 | 2729 | 1 (szac.) | 19 | - | - | 0.100 (szac.) | 36.64 |
+| 2 | 18530 (szac.) | 18530 | 185.3 | 5397 | 2 (szac.) | 20 | - | - | 0.100 (szac.) | 18.53 |
+| 4 | 9474 (szac.) | 9474 | 94.7 | 10555 | 4 (szac.) | 24 | - | - | 0.100 (szac.) | 9.47 |
+| 8 | 4946 (szac.) | 4946 | 49.5 | 20218 | 8 (szac.) | 32 | - | - | 0.100 (szac.) | 4.95 |
+| 16 | 2682 (szac.) | 2682 | 26.8 | 37286 | 16 (szac.) | 48 | - | - | 0.100 (szac.) | 2.68 |

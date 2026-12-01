@@ -1,7 +1,7 @@
 # Wyniki
 
 Liczby pochodzą z plików generowanych przez skrypty:
-[wyniki/wyniki.md](../wyniki/wyniki.md) (`krok4_ocena.py`) oraz
+[wyniki/wyniki.md](../wyniki/wyniki.md) (`krok5_ocena.py`) oraz
 [wyniki/mniej_cech.md](../wyniki/mniej_cech.md) (`ulepszenie_mniej_cech.py`).
 Ten plik zbiera je w jednym miejscu do sprawozdania. Agent `raport` może go zaktualizować.
 

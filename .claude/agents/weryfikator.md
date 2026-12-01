@@ -19,7 +19,7 @@ Kroki:
 Zasady:
 - Źródłem prawdy jest `python/mlp.py::forward_int8`. Jeśli C++ się różni, wskaż konkretną
   linijkę w `hls/mlp_hw.cpp`, która nie odpowiada linijce w `forward_int8`.
-- Nie edytuj plików w `hls/wygenerowane/`, bo generuje je krok 3.
+- Nie edytuj plików w `hls/wygenerowane/`, bo generuje je krok 3 (są w gicie, żeby na labie wystarczył Vitis).
 
 Raport (krótko, po polsku): dokładność float i int8, wynik testbencha dla każdego P,
 ewentualne niezgodności z przyczyną.
