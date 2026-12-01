@@ -1,0 +1,57 @@
+{
+  "dokladnosc_float": 0.9470648116728877,
+  "dokladnosc_int8": 0.9470648116728877,
+  "zgodnosc_float_int8": 0.995249406175772,
+  "sprzet": [
+    {
+      "P": 1,
+      "takty": 36642,
+      "opoznienie_us": 366.42,
+      "decyzje_na_s": 2729.1086731073633,
+      "energia_uJ": 36.642,
+      "DSP_szac": 1,
+      "BRAM18_szac": 19,
+      "hls": null
+    },
+    {
+      "P": 2,
+      "takty": 18530,
+      "opoznienie_us": 185.3,
+      "decyzje_na_s": 5396.654074473826,
+      "energia_uJ": 18.53,
+      "DSP_szac": 2,
+      "BRAM18_szac": 20,
+      "hls": null
+    },
+    {
+      "P": 4,
+      "takty": 9474,
+      "opoznienie_us": 94.74,
+      "decyzje_na_s": 10555.203715431708,
+      "energia_uJ": 9.474000000000002,
+      "DSP_szac": 4,
+      "BRAM18_szac": 24,
+      "hls": null
+    },
+    {
+      "P": 8,
+      "takty": 4946,
+      "opoznienie_us": 49.46,
+      "decyzje_na_s": 20218.358269308534,
+      "energia_uJ": 4.946,
+      "DSP_szac": 8,
+      "BRAM18_szac": 32,
+      "hls": null
+    },
+    {
+      "P": 16,
+      "takty": 2682,
+      "opoznienie_us": 26.82,
+      "decyzje_na_s": 37285.60775540641,
+      "energia_uJ": 2.6820000000000004,
+      "DSP_szac": 16,
+      "BRAM18_szac": 48,
+      "hls": null
+    }
+  ]
+}

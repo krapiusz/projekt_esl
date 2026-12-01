@@ -1,0 +1,16 @@
+# pobierane / generowane
+dane/
+hls/wygenerowane/
+hls/proj_mlp/
+wyniki/*.npz
+
+# Vitis / Vivado
+*.log
+*.jou
+.Xil/
+hls/tb
+hls/tb.exe
+
+# Python
+__pycache__/
+.venv/
