@@ -1,0 +1,15 @@
+  [OK ] K=561 ręczny: x=0, logity zgodne z rachunkiem ręcznym
+  [OK ] K=561 brzegowe: 8 wektorów, 8 neuronów w nasyceniu
+  [OK ] K=561 akumulator: max |acc1| = 881606 (21 bitów ze znakiem, mamy 32)
+  [OK ] K=561 liczba wyników: 2947 decyzji
+  [OK ] K=561 int8 a float: float 0.9471, int8 0.9471, zgodność decyzji 0.9952
+  [OK ] K=561 specyfikacja: int8 0.9471 >= 0.9
+  [OK ] K=561 eksport: hw/dane/K561 zgodne z modelem (ziarno 2026)
+  [OK ] K=128 ręczny: x=0, logity zgodne z rachunkiem ręcznym
+  [OK ] K=128 brzegowe: 8 wektorów, 9 neuronów w nasyceniu
+  [OK ] K=128 akumulator: max |acc1| = 456205 (20 bitów ze znakiem, mamy 32)
+  [OK ] K=128 liczba wyników: 2947 decyzji
+  [OK ] K=128 int8 a float: float 0.9097, int8 0.9118, zgodność decyzji 0.9898
+  [OK ] K=128 specyfikacja: int8 0.9118 >= 0.9
+  [OK ] K=128 eksport: hw/dane/K128 zgodne z modelem (ziarno 2026)
+TESTY MODELU: OK

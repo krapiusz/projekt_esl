@@ -1,17 +1,19 @@
-# pobierane / generowane
-dane/
-hls/proj_mlp/
-wyniki/*.npz
-# hls/wygenerowane/ JEST w gicie – na labie nie trzeba trenować modelu
+# dane pobierane przez run.py
+/dane/
 
 # Vitis / Vivado
-*.log
-*.jou
+hw/proj_*/
+hw/*.log
+hw/*.jou
 .Xil/
-hls/tb
-hls/tb.exe
-!raporty/**/*.log
 
-# Python
+# build
+results/build/
 __pycache__/
 .venv/
+
+# lokalne, nie do repo
+ESL-project.pdf
+baja.txt
+CLAUDE.md
+.claude/

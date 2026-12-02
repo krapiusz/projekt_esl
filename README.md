@@ -1,187 +1,144 @@
 # HAR na FPGA: rozpoznawanie aktywności z akcelerometru
 
-**Temat 12.** Mała sieć MLP rozpoznaje 6 czynności (chodzenie, schody w górę i w dół,
-siedzenie, stanie, leżenie) z sygnałów smartfona. Liczy ją sprzętowy akcelerator
-(jednostka MAC z potokiem) napisany w HLS C++ dla FPGA.
+Projekt z ESL (2026/27). Sieć MLP 561 → 64 → 6 w int8 rozpoznaje 6 czynności
+(chodzenie, schody w górę, schody w dół, siedzenie, stanie, leżenie) na podstawie cech
+z akcelerometru i żyroskopu smartfona (zbiór UCI HAR). Sieć liczy akcelerator w HLS
+(Vitis): jedna albo kilka jednostek MAC z potokiem.
+
+Raport: [docs/raport.md](docs/raport.md). Tabela wariantów: [results/warianty.md](results/warianty.md).
+
+## Struktura
 
 ```
- smartfon        561 cech        akcelerator FPGA (int8)             decyzja
- (akcel.+żyro) ─► na okno 2,56 s ─► MAC: 561→64 ─► ReLU ─► MAC: 64→6 ─► argmax ─► "chodzenie"
+model/            model referencyjny i testy (Python)
+  config.py       wszystkie parametry i lista wariantów V0–V3
+  siec.py         sieć float, kwantyzacja, model bitowy int8
+  trening.py      trening (raz), wagi w model/wagi/
+  eksport.py      wagi int8 i wektory testowe do hw/dane/
+  test_model.py   testy modelu bitowego
+  prototyp.py     prototyp wirtualny: model kosztu host + transfer + akcelerator
+  tabela.py       tabela wariantów i wykres
+  mniej_cech.py   dokładność w funkcji liczby cech
+  raporty.py      odczyt raportów Vitisa/Vivado z results/hls/
+hw/               opis sprzętu (HLS C++) i testbench
+  mlp_hw.cpp      akcelerator, parametr P = liczba MAC
+  tb_mlp_hw.cpp   testbench (ten sam dla g++, csim i kosymulacji)
+  run_hls.tcl     Vitis HLS dla jednego wariantu
+  moc.tcl         Vivado: moc, zasoby, timing po implementacji
+  dane/K561, K128 wygenerowane wagi i wektory (w repo, żeby na labie nie trzeba było trenować)
+results/          tabela wariantów, wykresy, logi testów, raporty z labu (results/hls/V*/)
+docs/raport.md    raport (7 części według L07)
+run.py            jedno polecenie od źródeł do tabeli
 ```
 
-Wytyczne tematu i to, gdzie każdy punkt jest w repo, opisuje **[docs/1_wytyczne.md](docs/1_wytyczne.md)**.
+## Uruchomienie
 
----
-
-## Jak to uruchomić: od zera do sprawozdania
-
-Praca dzieli się na trzy miejsca:
-
-| | Gdzie | Co potrzeba | Co powstaje |
-|---|---|---|---|
-| **A** | w domu, przed labem | Python + `numpy` | model, wagi int8, wektory testowe (`hls/wygenerowane/`, są w gicie) |
-| **B** | **na labie** | Vitis HLS (+ Vivado), Python bez bibliotek | raporty z syntezy i mocy w `raporty/P*/` |
-| **C** | w domu, po labie | Python + `numpy` | tabele w `wyniki/` i `docs/3_wyniki.md` |
-
-### A. W domu, przed labem (zrobione, powtarzaj tylko po zmianie modelu)
+Potrzebny Python 3.9+ z numpy i matplotlib. g++ jest opcjonalny.
 
 ```bash
 pip install -r requirements.txt
-cd python
-python krok1_dane.py            # pobiera UCI HAR do dane/ (raz, ok. 60 MB)
-python krok2_trening.py         # MLP float 561→64→6, ok. 2 s
-python krok3_kwantyzacja.py     # int8 + eksport do hls/wygenerowane/
-python krok5_ocena.py           # dokładność + szacunki taktów/zasobów → wyniki/wyniki.md
-python ulepszenie_mniej_cech.py # ULEPSZENIE 3 (tylko Python) → wyniki/mniej_cech.md
+python run.py
 ```
 
-Na koniec wyślij wszystko do gita: `git add -A && git commit -m "..." && git push`.
-`hls/wygenerowane/` jest w gicie celowo, żeby na labie nie trzeba było niczego trenować.
+To polecenie:
+1. pobiera zbiór UCI HAR do `dane/` (raz, ok. 60 MB);
+2. trenuje sieć, tylko jeśli w `model/wagi/` nie ma wag;
+3. eksportuje wagi i wektory do `hw/dane/`;
+4. uruchamia testy modelu;
+5. puszcza testbench przez g++ dla każdego wariantu;
+6. odtwarza tabelę wariantów i wykresy w `results/`.
 
-### B. Na labie
+Bez g++ krok 5 jest pomijany. Można też ustawić inny kompilator, np. `CXX="clang++"`.
 
-**B1. Pobierz repo**
-```bash
-git clone <adres-repo>      # albo: cd esl_projekt && git pull
-cd esl_projekt/python
-```
+Pojedyncze kroki: `python run.py model | csim | tabela`.
 
-**B2. Włącz środowisko Vitis** (ścieżka zależy od wersji zainstalowanej na labie)
-```bash
-# Linux:
-source /tools/Xilinx/Vitis/2023.2/settings64.sh        # starsze wersje
-source /tools/Xilinx/2025.1/Vitis/settings64.sh        # nowsze wersje
-# Windows: menu Start → "Vitis HLS Command Prompt" (albo C:\Xilinx\...\settings64.bat)
-```
-Sprawdź, czy działa `vitis_hls -version` (albo `vitis-run --help` w Vitis 2024.2+).
+## Na labie (Vitis HLS)
 
-**B3. Wariant 0: jedna jednostka MAC (P = 1).** Zajmuje kilka minut.
-```bash
-python krok4_synteza.py 1
-```
-Skrypt uruchamia `hls/run_hls.tcl`, który robi trzy rzeczy:
-1. **csim**: C++ liczy wszystkie 2947 okien i porównuje je z modelem z Pythona.
-2. **csynth**: synteza daje takty, DSP, BRAM, LUT i FF.
-3. Kopiuje raporty do `raporty/P1/`.
+1. Pobierz repo (`git clone ...` albo `git pull`).
+2. Włącz środowisko Vitis. Ścieżka zależy od wersji na labie:
+   ```bash
+   source /tools/Xilinx/Vitis/2023.2/settings64.sh      # Linux, starsze wersje
+   source /tools/Xilinx/2025.1/Vitis/settings64.sh      # Linux, nowsze
+   ```
+   Na Windowsie: „Vitis HLS Command Prompt” z menu Start. Sprawdź, czy działa `vitis_hls -version` albo `vitis-run --help`.
+3. Synteza wszystkich wariantów (csim + csynth, kilka minut na wariant):
+   ```bash
+   python run.py hls
+   ```
+   Pojedyncze warianty: `python run.py hls V0 V1`.
+4. Kosymulacja RTL, po 20 wektorów z każdego zestawu:
+   ```bash
+   python run.py hls --cosim
+   ```
+5. Moc i zasoby po implementacji. To ok. 10 min na wariant, więc zrób przynajmniej V0 i V1:
+   ```bash
+   python run.py hls V0 V1 --impl
+   ```
+   Jeśli `moc.tcl` nie zadziała, otwórz w Vivado `hw/proj_V0/V0/impl/verilog/project.xpr`,
+   wybierz Open Implemented Design, potem Report Power, i zapisz wynik jako `results/hls/V0/moc.rpt`.
+6. Wyślij raporty:
+   ```bash
+   git add results && git commit -m "raporty z labu" && git push
+   ```
 
-Na końcu skrypt wypisuje podsumowanie. Musi być `csim TEST OK | raport syntezy jest`.
+Skrypt na końcu wypisuje podsumowanie. Dla każdego wariantu powinno być `test OK csim`
+(albo `OK csim+cosim`) i `synteza jest`. Raporty trafiają do `results/hls/<wariant>/`:
 
-**B4. Ulepszenie 1: P jednostek MAC.** Zajmuje kilka minut na każde P.
-```bash
-python krok4_synteza.py 2 4 8 16
-```
-
-**B5. Moc i prawdziwe zasoby po implementacji (do energii na decyzję).**
-Zajmuje ok. 5–15 min na każde P, więc zrób przynajmniej P = 1 i jedno większe P.
-```bash
-python krok4_synteza.py --impl 1 4
-```
-Skrypt robi implementację w Vivado (place & route), a potem uruchamia `hls/moc.tcl`.
-Ten skrypt zapisuje do `raporty/P<P>/` pliki `moc.rpt`, `zasoby_impl.rpt` i `timing.rpt`.
-Jeśli `moc.tcl` nie zadziała, zrób to ręcznie w GUI:
-Vivado → Open Project `hls/proj_mlp/P1/impl/verilog/project.xpr` → Open Implemented Design
-→ Report Power → zapisz jako `raporty/P1/moc.rpt`.
-
-**B6. (opcjonalnie) Kosimulacja RTL.** Sprawdza, czy wygenerowany Verilog liczy to samo co C++ (10 okien).
-```bash
-python krok4_synteza.py --cosim 1
-```
-
-**B7. Zabierz raporty do domu**
-```bash
-cd ..
-git add raporty && git commit -m "raporty z labu" && git push
-```
-Bez gita skopiuj na pendrive cały folder `raporty/` i wklej go w domu do repo.
-
-**Co sprawdzić od razu na labie** (w `raporty/P<P>/`):
-
-| Plik | Na co patrzeć |
+| plik | co sprawdzić |
 |---|---|
-| `mlp_hw_csim.log` | `TEST OK – zgodność bit w bit` i dokładność ok. 0,947 |
-| `mlp_hw_csynth.rpt` | *Latency (cycles)* czyli takty na okno, *Estimated* zegar < 10 ns, tabela *Utilization*: BRAM_18K, DSP, FF, LUT |
-| `moc.rpt` | *Total On-Chip Power* i *Dynamic* (W) |
-| `timing.rpt` | *WNS* ≥ 0 oznacza, że 100 MHz się mieści |
+| `mlp_hw_csim.log` | `WYNIK: OK, bit w bit` |
+| `mlp_hw_csynth.rpt` | latency (takty), zegar szacowany < 10 ns, BRAM_18K, DSP, FF, LUT |
+| `mlp_hw_cosim.rpt` | status Pass |
+| `moc.rpt`, `timing.rpt` | Total On-Chip Power, WNS ≥ 0 |
 
-**Plan B: bez Pythona na labie.** Z katalogu `hls/` uruchom ręcznie:
-```bash
-vitis_hls -f run_hls.tcl                  # P = 1
-P=4 vitis_hls -f run_hls.tcl              # P = 4 (Linux; Windows cmd: set P=4, potem vitis_hls ...)
-IMPL=1 P=4 vitis_hls -f run_hls.tcl       # + implementacja
-P=4 vivado -mode batch -source moc.tcl    # moc
-```
-W Vitis 2024.2+ zamiast `vitis_hls -f run_hls.tcl` użyj `vitis-run --mode hls --tcl run_hls.tcl`.
-Gdy coś się wywali, przyczyna jest w `hls/vitis_hls.log`.
+Bez Pythona na labie z katalogu `hw/` uruchom ręcznie
+`WARIANT=V1 P=4 K=561 vitis_hls -f run_hls.tcl`. W Vitis 2025.1+ zamiast tego:
+`vitis-run --mode hls --tcl run_hls.tcl`. Parametry wariantów są w `model/config.py`.
 
-### C. W domu, po labie
+Po labie, w domu: `git pull`, a potem `python run.py tabela`. Tabela weźmie liczby z raportów
+i przy każdej wpisze źródło (HLS / Vivado / model).
 
-```bash
-git pull
-cd python
-python krok5_ocena.py           # czyta raporty/P*/ → wyniki/wyniki.md
-```
-W tabeli przy każdej liczbie jest źródło: **(HLS)** / **(Vivado)** oznacza raport z labu, **(szac.)** oznacza wzór.
-Potem w Claude Code poproś: *„użyj agenta raport”*. Agent wpisze liczby i wnioski do
-[docs/3_wyniki.md](docs/3_wyniki.md).
+## Testy
 
-### Ulepszenia: co i gdzie
+- `model/test_model.py` sprawdza model bitowy:
+  - wektor ręczny,
+  - nasycenie i szerokość akumulatora na wektorach brzegowych,
+  - int8 a float (strata ≤ 1 p.p.),
+  - próg 90%.
+- `hw/tb_mlp_hw.cpp` porównuje logity układu z modelem bitowym bit w bit na 4 zestawach:
+  - ręczny: 1 wektor,
+  - brzegowe: 8 wektorów,
+  - losowe: 1000 wektorów, ziarno 2026,
+  - testowy UCI: 2947 okien.
 
-| Ulepszenie | Gdzie się to robi | Polecenie | Wynik |
-|---|---|---|---|
-| 1. P jednostek MAC | lab (Vitis) | `python krok4_synteza.py 2 4 8 16` (+ `--impl`) | `raporty/P*/`, potem tabela w `wyniki/wyniki.md` |
-| 2. surowe okna + splot 1D | do zrobienia | plan w [docs/2_architektura.md](docs/2_architektura.md) | – |
-| 3. mniej cech a dokładność | dom (Python) | `python ulepszenie_mniej_cech.py` | `wyniki/mniej_cech.md` |
+  Działa tak samo w g++, w csim i w kosymulacji RTL.
+- Logi: `results/logi/`.
 
-### Szybki test bez Vitisa (dowolny komputer z g++)
-```bash
-cd hls
-g++ -O2 -DP=1 mlp_hw.cpp tb_mlp_hw.cpp -o tb && ./tb    # musi wypisać TEST OK
-```
+## Warianty
 
----
+| | zmiana |
+|---|---|
+| V0 | 1 MAC z potokiem, 561 cech (odniesienie) |
+| V1 | 4 MAC zamiast 1 |
+| V2 | 16 MAC zamiast 4 |
+| V3 | 128 cech zamiast 561 |
 
-## Mapa repo
+Wyniki: [results/warianty.md](results/warianty.md), prototyp wirtualny: [results/prototyp.md](results/prototyp.md),
+liczba cech: [results/mniej_cech.md](results/mniej_cech.md).
 
-```
-esl_projekt/
-├── README.md                  ← jesteś tutaj
-├── docs/
-│   ├── 1_wytyczne.md          ← temat: co budujemy, dane, wariant 0, ulepszenia, kryteria, wykłady
-│   ├── 2_architektura.md      ← jak działa akcelerator, kwantyzacja, liczenie taktów
-│   └── 3_wyniki.md            ← wyniki do sprawozdania
-├── python/
-│   ├── config.py              ← WSZYSTKIE parametry w jednym miejscu
-│   ├── mlp.py                 ← sieć float, kwantyzacja, model wzorcowy int8 (= sprzęt bit w bit)
-│   ├── krok1_dane.py          ← A: pobranie zbioru
-│   ├── krok2_trening.py       ← A: trening
-│   ├── krok3_kwantyzacja.py   ← A: int8 + eksport do HLS
-│   ├── krok4_synteza.py       ← B: LAB, Vitis HLS / Vivado dla wielu P
-│   ├── krok5_ocena.py         ← A/C: kryteria → wyniki/wyniki.md
-│   └── ulepszenie_mniej_cech.py
-├── hls/
-│   ├── mlp_hw.h / mlp_hw.cpp  ← akcelerator; parametr P = liczba jednostek MAC
-│   ├── tb_mlp_hw.cpp          ← testbench: porównanie z modelem wzorcowym
-│   ├── run_hls.tcl            ← Vitis HLS: csim, synteza (+cosim, +impl), kopia raportów
-│   ├── moc.tcl                ← Vivado: moc, zasoby, timing po implementacji
-│   └── wygenerowane/          ← wagi.h + wektory testowe (z kroku 3, w gicie)
-├── raporty/P<P>/              ← raporty z labu (w gicie)
-├── wyniki/                    ← tabele .md/.json (modele .npz poza gitem)
-├── dane/                      ← zbiór UCI HAR (pobierany, poza gitem)
-└── .claude/agents/            ← agenci Claude Code: weryfikator, raport
-```
+## Oddanie
 
-## Jak weryfikujemy poprawność
+Termin: 12.12, godz. 23:59, w zadaniu w Teams (link do repo + nazwa tagu). Prezentacja: 9.12.
 
-`python/mlp.py::forward_int8` to **model wzorcowy**: liczy dokładnie to samo co
-`hls/mlp_hw.cpp`, linijka po linijce. Testbench porównuje logity sprzętu z logitami
-modelu dla wszystkich 2947 okien testowych. Wymagana jest zgodność bit w bit.
+- [ ] `python run.py` przechodzi na czystym klonie
+- [ ] raporty z labu w `results/hls/V0..V3`, tabela przeliczona
+- [ ] raport: TODO uzupełnione (zespół, wyniki z syntezy, moc)
+- [ ] `git tag final && git push --tags`
 
-## Stan
+## Użycie narzędzi AI
 
-- [x] Dane, trening float, kwantyzacja int8 (float 94,7%, int8 94,7%)
-- [x] Wariant 0: jedna jednostka MAC z potokiem. C++ jest zgodny z modelem bit w bit dla P = 1, 4 i 7
-- [x] Ulepszenie 1: P jednostek MAC (parametr `P`)
-- [x] Ulepszenie 3: mniej cech a dokładność
-- [ ] **Lab B3–B5:** synteza (takty, DSP, BRAM) i moc z Vivado
-- [ ] Ulepszenie 2: surowe okna + splot 1D w strumieniu
-- [ ] Prototyp L07: czujnik → decyzja
+Używaliśmy Claude (Anthropic). Pomagał przy szkielecie kodu w Pythonie i HLS, przy skryptach Tcl
+i przy pierwszej wersji dokumentacji. Każdy fragment przejrzeliśmy i uruchomiliśmy.
+Poprawność sprawdzamy testami opartymi na modelu referencyjnym, który rozumiemy,
+i na rachunku ręcznym (wektor zerowy w `test_model.py`), a nie na samym wygenerowanym kodzie.
+Za wszystkie decyzje projektowe i wyniki odpowiada zespół.
