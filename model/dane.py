@@ -7,6 +7,7 @@ import numpy as np
 import config as C
 
 
+
 def pobierz():
     if (C.UCI / "train" / "X_train.txt").exists():
         return
