@@ -7,7 +7,7 @@ z akcelerometru i żyroskopu smartfona (zbiór UCI HAR). Sieć liczy akcelerator
 
 Raport: [docs/raport.md](docs/raport.md). Tabela wariantów: [results/warianty.md](results/warianty.md).
 
-## Struktura
+## Strukture
 
 ```
 model/            model referencyjny i testy (Python)
