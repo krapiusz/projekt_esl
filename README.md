@@ -137,8 +137,5 @@ Termin: 12.12, godz. 23:59, w zadaniu w Teams (link do repo + nazwa tagu). Preze
 
 ## Użycie narzędzi AI
 
-Używaliśmy Claude (Anthropic). Pomagał przy szkielecie kodu w Pythonie i HLS, przy skryptach Tcl
-i przy pierwszej wersji dokumentacji. Każdy fragment przejrzeliśmy i uruchomiliśmy.
-Poprawność sprawdzamy testami opartymi na modelu referencyjnym, który rozumiemy,
-i na rachunku ręcznym (wektor zerowy w `test_model.py`), a nie na samym wygenerowanym kodzie.
-Za wszystkie decyzje projektowe i wyniki odpowiada zespół.
+Używaliśmy Claude (Anthropic). Pomagał przy szkielecie repozytorium i przy bardziej
+zaawansowanych fragmentach kodu w Pythonie.
