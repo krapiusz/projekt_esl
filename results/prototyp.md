@@ -14,3 +14,4 @@ Transfer cech to 141 taktów, a obliczenia przy 1 MAC to ok. 36642 taktów, wię
 Surowe okno (9 x 128 próbek x 2 B) to 576 taktów transferu zamiast 141. Przy P = 1 to nadal mało, ale przy P = 16 (2682 taktów obliczeń) transfer z hostem byłby już ok. 30% czasu.
 
 Nowe okno przychodzi co 1.28 s, czyli co 128000000 taktów. Każdy wariant mieści się z ogromnym zapasem, więc o wyborze decyduje energia, nie szybkość.
+
