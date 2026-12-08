@@ -105,7 +105,7 @@ i przy każdej wpisze źródło (HLS / Vivado / model).
   - nasycenie i szerokość akumulatora na wektorach brzegowych,
   - int8 a float (strata ≤ 1 p.p.),
   - próg 90%.
-- `hw/tb_mlp_hw.cpp` porównuje logity układu z modelem bitowym bit w bit na 4 zestawach:
+- `hw/tb_mlp_hw.cpp` porównuje logity układu z modeIem bitowym bit w bit na 4 zestawach:
   - ręczny: 1 wektor,
   - brzegowe: 8 wektorów,
   - losowe: 1000 wektorów, ziarno 2026,
