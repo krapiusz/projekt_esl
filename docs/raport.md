@@ -5,7 +5,7 @@ Zespół: TODO (imiona i nazwiska, 3 osoby). Wersja do oceny: tag `final`.
 Liczby w częściach 4–6 pochodzą z `results/` i są generowane przez `python run.py`. Dopóki
 nie ma raportów z Vitisa, takty to model kosztu, a moc to założenie. Tabela mówi to przy każdej liczbie.
 
-## 1. Specyfikacja i kryteria
+## I. Specyfikacja i kryteria
 
 Układ dostaje okno 2,56 s z akcelerometru i żyroskopu smartfona, opisane 561 cechami
 (zbiór UCI HAR), i zwraca jedną z 6 klas: chodzenie, schody w górę, schody w dół, siedzenie,
