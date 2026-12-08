@@ -126,15 +126,6 @@ i przy każdej wpisze źródło (HLS / Vivado / model).
 Wyniki: [results/warianty.md](results/warianty.md), prototyp wirtualny: [results/prototyp.md](results/prototyp.md),
 liczba cech: [results/mniej_cech.md](results/mniej_cech.md).
 
-## Oddanie
-
-Termin: 12.12, godz. 23:59, w zadaniu w Teams (link do repo + nazwa tagu). Prezentacja: 9.12.
-
-- [ ] `python run.py` przechodzi na czystym klonie
-- [ ] raporty z labu w `results/hls/V0..V3`, tabela przeliczona
-- [ ] raport: TODO uzupełnione (zespół, wyniki z syntezy, moc)
-- [ ] `git tag final && git push --tags`
-
 ## Użycie narzędzi AI
 
 Używaliśmy Claude (Anthropic). Pomagał przy szkielecie repozytorium i przy bardziej
