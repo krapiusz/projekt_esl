@@ -1,0 +1,12 @@
+INFO: [SIM 2] *************** CSIM start ***************
+   Compiling ../../../../tb_mlp_hw.cpp in debug mode
+   Compiling ../../../../mlp_hw.cpp in debug mode
+   Generating csim.exe
+P = 16, N_IN = 561, ziarno wektorów = 2026
+[reczny] wektorów: 1, niezgodnych logitów: 0
+[brzegowe] wektorów: 8, niezgodnych logitów: 0
+[losowe] wektorów: 1000, niezgodnych logitów: 0
+[test] wektorów: 2947, niezgodnych logitów: 0, dokładność: 0.9471
+WYNIK: OK, bit w bit
+INFO: [SIM 1] CSim done with 0 errors.
+INFO: [SIM 3] *************** CSIM finish ***************

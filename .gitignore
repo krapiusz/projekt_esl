@@ -17,3 +17,7 @@ ESL-project.pdf
 baja.txt
 CLAUDE.md
 .claude/
+
+# Vivado na Windows
+hw/logs/
+hw/vivado_featurestore.json

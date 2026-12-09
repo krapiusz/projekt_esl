@@ -1,0 +1,2 @@
+wariant=V2 P=16 K=561 part=xc7a35tcpg236-1 clk_ns=10.0 cosim=0 impl=1
+data=2026-12-09 10:33

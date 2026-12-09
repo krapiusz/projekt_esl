@@ -1,0 +1,2 @@
+wariant=V3 P=1 K=128 part=xc7a35tcpg236-1 clk_ns=10.0 cosim=0 impl=1
+data=2026-12-09 10:36
