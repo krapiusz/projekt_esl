@@ -1,6 +1,6 @@
 # Raport: rozpoznawanie aktywności (HAR) na FPGA
 
-Zespół: TODO (imiona i nazwiska, 3 osoby). Oceniana wersja: tag `final`.
+Zespół: Kamil Szulc, Piotr Krawczyk. Oceniana wersja: tag `final`.
 
 Wszystkie liczby w częściach 4–6 są brane z `results/`. Tabelę generuje `python run.py tabela`
 z raportów w `results/hls/V*/`, a przy każdej liczbie jest zaznaczone, skąd pochodzi (HLS,
@@ -114,7 +114,7 @@ błąd, dopisujemy do zestawu brzegowego.
   w jednym takcie.
 - Nasz model kosztu liczy takty na okno jako 64·(⌈K/P⌉ + D) + (64 + D) + 6·(⌈64/P⌉ + D) + 6.
   Dla V0 wychodzi 36 642, a synteza daje 36 441 (błąd modelu +0,6%, szczegóły w części 6).
-- Zasoby (synteza V0): 4 DSP, bo oprócz MAC warstwy 1 i 2 mnożą też liczenie adresu wagi
+- Zasoby (synteza V0): 4 DSP, czyli MAC warstwy 1, MAC warstwy 2, liczenie adresu wagi
   i przeskalowanie przez M. Wagi W1 (35 904 B) zajmują 32 BRAM18, a nie 18, bo HLS zaokrągla
   głębokość pamięci w górę do potęgi dwójki.
 - Akumulator w najgorszym przypadku dochodzi do K·128·127 = 9 119 616 (dla K = 561), co
@@ -151,8 +151,8 @@ Rozważaliśmy też dwie inne rzeczy, ale ich nie zrobiliśmy:
 > `mlp_hw_csim.log` i `results/logi/csim_V*.log`.
 
 Kosymulacja miała iść tylko po 20 wektorów z każdego zestawu (`LIMIT_COSIM`), ale w Vitisie
-2026.2 testbench nie dostał makra `__RTL_SIMULATION__`, więc przez RTL przeszły wszystkie
-wektory. Trwało to ok. 20 min dla V0 i kilka minut dla pozostałych. Opóźnienie zmierzone
+2026.2 ten limit nie zadziałał (najpewniej testbench nie dostał makra `__RTL_SIMULATION__`),
+więc przez RTL przeszły wszystkie wektory. Trwało to ok. 20 min dla V0 i kilka minut dla pozostałych. Opóźnienie zmierzone
 w RTL jest stałe dla każdego wektora (V0: 36 424 takty), bo pętle nie zależą od danych.
 
 Z reguły trzech wynika, że skoro 3956 wektorów przeszło bez błędu, to z ufnością 95%

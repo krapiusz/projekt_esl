@@ -46,6 +46,8 @@ jeśli w `model/wagi/` nie ma jeszcze wag, eksportuje wagi i wektory do `hw/dane
 modelu. Potem kompiluje testbench g++ dla każdego wariantu i na koniec generuje tabelę wariantów
 i wykresy w `results/`. Jak nie ma g++, testbench jest pomijany. Inny kompilator można ustawić
 przez `CXX`, np. `CXX="clang++"`.
+Na Windowsie bez g++ działa ten z instalacji Vitisa:
+`set CXX=C:\AMDDesignTools\2026.2\tps\mingw\10.0.0\win64.o\nt\bin\g++.exe`.
 
 Można też odpalić tylko jeden etap: `python run.py model`, `python run.py csim` albo `python run.py tabela`.
 
@@ -57,8 +59,8 @@ Można też odpalić tylko jeden etap: `python run.py model`, `python run.py csi
    source /tools/Xilinx/Vitis/2023.2/settings64.sh      # Linux, starsze wersje
    source /tools/Xilinx/2025.1/Vitis/settings64.sh      # Linux, nowsze
    ```
-   Na Windowsie jest „Vitis HLS Command Prompt” w menu Start. Czy działa, można sprawdzić przez
-   `vitis_hls -version` albo `vitis-run --help`.
+   Na Windowsie w zwykłym cmd: `call C:\AMDDesignTools\2026.2\Vitis\settings64.bat` (ścieżka zależy od
+   instalacji). Czy działa, można sprawdzić przez `vitis_hls -version` albo `vitis-run --help`.
 3. Csim i synteza wszystkich wariantów (kilka minut na każdy):
    ```bash
    python run.py hls
@@ -69,10 +71,10 @@ Można też odpalić tylko jeden etap: `python run.py model`, `python run.py csi
    ```bash
    python run.py hls --cosim
    ```
-5. Implementacja w Vivado, z której bierzemy moc i zasoby. Trwa ok. 10 min na wariant, więc
-   warto zrobić chociaż V0 i V1:
+5. Implementacja w Vivado, z której bierzemy moc i zasoby. Trwa ok. 10 min na wariant
+   (my zrobiliśmy wszystkie cztery):
    ```bash
-   python run.py hls V0 V1 --impl
+   python run.py hls --impl
    ```
    Jeśli `moc.tcl` się wysypie, można to zrobić ręcznie: otworzyć w Vivado
    `hw/proj_V0/V0/impl/verilog/project.xpr`, dalej Open Implemented Design i Report Power,

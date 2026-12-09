@@ -1,4 +1,4 @@
-// tescik ten sam dla g++, csim i kosymulacji RTL.
+// Testbench: ten sam dla g++, csim i kosymulacji RTL.
 // Porównuje logity układu z modelem bitowym (bit w bit) dla 4 zestawów z hw/dane/K<K>/.
 // Użycie: ./tb <katalog z danymi>/    zwraca 0 gdy wszystko zgodne
 #include <cstdio>

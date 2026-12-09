@@ -1,6 +1,6 @@
 # Tabela wariantów
 
-Wygenerowane przez `python run.py tabela`, 2026-12-09, commit 28d8fdd. Python 3.15.1, numpy 2.5.4, Vitis HLS 2026.2. Układ xc7a35tcpg236-1, zegar 100 MHz, ziarno wektorów 2026.
+Wygenerowane przez `python run.py tabela`, 2026-12-09, commit f123d2f. Python 3.15.1, numpy 2.5.4, Vitis HLS 2026.2. Układ xc7a35tcpg236-1, zegar 100 MHz, ziarno wektorów 2026.
 
 | wariant | zmiana | test | LUT | FF | DSP | BRAM18 | f_max [MHz] | takty/okno | okna/s | opóźnienie [µs] | moc [W] | energia/okno [µJ] | dokładność float / int8 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
