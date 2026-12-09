@@ -46,8 +46,8 @@ jeśli w `model/wagi/` nie ma jeszcze wag, eksportuje wagi i wektory do `hw/dane
 modelu. Potem kompiluje testbench g++ dla każdego wariantu i na koniec generuje tabelę wariantów
 i wykresy w `results/`. Jak nie ma g++, testbench jest pomijany. Inny kompilator można ustawić
 przez `CXX`, np. `CXX="clang++"`.
-Na Windowsie bez g++ działa ten z instalacji Vitisa:
-`set CXX=C:\AMDDesignTools\2026.2\tps\mingw\10.0.0\win64.o\nt\bin\g++.exe`.
+Na Windowsie bez g++ działa ten z instalacji Vitisa, wystarczy dodać go do PATH w cmd:
+`set PATH=C:\AMDDesignTools\2026.2\tps\mingw\10.0.0\win64.o\nt\bin;%PATH%`.
 
 Można też odpalić tylko jeden etap: `python run.py model`, `python run.py csim` albo `python run.py tabela`.
 
